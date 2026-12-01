@@ -8,36 +8,40 @@
     :root {
       --fondo: #e9eef0; --tinta: #14262e; --suave: #51656e;
       --acento: #0b6e6e; --acento-osc: #07504f; --borde: #b9c7cd;
-      --error: #a4221b; --papel: #ffffff;
+      --error: #a4221b; --ok: #1a6b3a; --papel: #ffffff;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --fondo: #0f1b20; --tinta: #e6eef1; --suave: #9bb0b8;
         --acento: #3fb3b0; --acento-osc: #66cbc8; --borde: #2c4149;
-        --error: #ff8a80; --papel: #172830;
+        --error: #ff8a80; --ok: #7ddc9a; --papel: #172830;
       }
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
+    html, body { min-height: 100%; margin: 0; }
     body {
       background: var(--fondo); color: var(--tinta);
       font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-      display: grid; place-items: center; padding: 16px;
+      display: grid; place-items: start center; padding: 16px;
     }
     [hidden] { display: none !important; }
     .remito {
-      width: 100%; max-width: 380px; background: var(--papel);
+      width: 100%; max-width: 380px; background: var(--papel); margin-top: 6vh;
       border: 1px solid var(--borde); border-top: 6px solid var(--acento);
       border-radius: 4px; padding: 28px 24px 24px;
     }
+    #vista-app { max-width: 640px; }
     h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.01em; }
+    h2 { font-size: 1.15rem; margin: 28px 0 4px; }
     .sub { margin: 0 0 24px; color: var(--suave); }
-    label { display: block; font-weight: 600; margin: 16px 0 6px; }
-    input {
+    .suave { color: var(--suave); }
+    label { display: block; font-weight: 600; margin: 14px 0 6px; }
+    input, select {
       width: 100%; padding: 12px; font: inherit; color: inherit;
       background: transparent; border: 1px solid var(--borde); border-radius: 4px;
     }
-    input:focus-visible, button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    select option { color: #14262e; }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
     button {
       font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px;
       padding: 12px 16px; border: 0; background: var(--acento); color: #fff;
@@ -45,10 +49,19 @@
     @media (prefers-color-scheme: dark) { button { color: #0f1b20; } }
     button:hover { background: var(--acento-osc); }
     button:disabled { opacity: .6; cursor: wait; }
-    #btn-entrar { width: 100%; margin-top: 24px; }
+    #btn-entrar, #btn-crear { width: 100%; margin-top: 22px; }
     .secundario { background: transparent; color: var(--tinta); border: 1px solid var(--borde); margin-top: 20px; }
     .secundario:hover { background: transparent; border-color: var(--acento); }
+    .chico { margin: 0; padding: 6px 12px; font-size: .9rem; }
     .error { margin: 16px 0 0; color: var(--error); font-weight: 600; }
+    .ok { margin: 16px 0 0; color: var(--ok); font-weight: 600; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .fila { grid-template-columns: 1fr; } }
+    ul { list-style: none; padding: 0; margin: 12px 0 0; }
+    li {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 0; border-top: 1px solid var(--borde);
+    }
   </style>
 </head>
 <body>
@@ -68,7 +81,45 @@
   <main class="remito" id="vista-app" hidden>
     <h1 id="titulo-app"></h1>
     <p class="sub" id="saludo"></p>
-    <p>Sesión iniciada. Acá van a ir los remitos en el próximo paso.</p>
+    <p id="texto-simple">Sesión iniciada. Acá van a ir los remitos en el próximo paso.</p>
+
+    <section id="panel-jefe" hidden>
+      <h2>Crear usuario</h2>
+      <p class="suave" style="margin:0">El empleado entra con el usuario y un PIN de 6 números o más.</p>
+      <form id="form-crear" autocomplete="off">
+        <label for="nuevo-nombre">Nombre</label>
+        <input id="nuevo-nombre" required>
+        <div class="fila">
+          <div>
+            <label for="nuevo-usuario">Usuario</label>
+            <input id="nuevo-usuario" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <div>
+            <label for="nuevo-pin">PIN</label>
+            <input id="nuevo-pin" inputmode="numeric" minlength="6" required>
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="nuevo-rol">Rol</label>
+            <select id="nuevo-rol">
+              <option value="empleado">Empleado</option>
+              <option value="encargado">Encargado</option>
+            </select>
+          </div>
+          <div>
+            <label for="nuevo-sede">Sede</label>
+            <select id="nuevo-sede"></select>
+          </div>
+        </div>
+        <p id="estado-crear" role="status" hidden></p>
+        <button type="submit" id="btn-crear">Crear usuario</button>
+      </form>
+
+      <h2>Usuarios</h2>
+      <ul id="lista-usuarios"></ul>
+    </section>
+
     <button class="secundario" id="btn-salir" type="button">Cerrar sesión</button>
   </main>
 

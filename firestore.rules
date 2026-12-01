@@ -1,109 +1,38 @@
 rules_version = '2';
-
-// BLOOM - Remitos internos digitales
-// Reglas de seguridad de la base de datos (Firestore).
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------- Funciones auxiliares ----------
-    function logueado() {
-      return request.auth != null;
-    }
     function perfil() {
       return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
     }
-    // Usuario con sesión iniciada, existente en "usuarios" y marcado como activo
-    function activo() {
-      return logueado()
-        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-        && perfil().activo == true;
-    }
     function esJefe() {
-      return activo() && perfil().rol == 'jefe';
-    }
-    function esEncargado() {
-      return activo() && perfil().rol == 'encargado';
-    }
-    function esGestion() {
-      return esJefe() || esEncargado();
+      return request.auth != null && perfil().rol == 'jefe' && perfil().activo == true;
     }
 
-    // ---------- Usuarios ----------
     match /usuarios/{uid} {
-      // Cada persona puede leer su propio perfil (para saber su rol al ingresar)
-      allow get: if logueado() && (request.auth.uid == uid || esGestion());
-      allow list: if esGestion();
+      // Cada uno lee su propio perfil; el jefe lee todos.
+      allow read: if request.auth != null && (request.auth.uid == uid || esJefe());
 
-      // Jefe crea cualquier rol. Encargado solo crea empleados.
-      allow create: if request.resource.data.keys().hasOnly(['nombre', 'usuario', 'rol', 'activo'])
-        && ((esJefe() && request.resource.data.rol in ['jefe', 'encargado', 'empleado'])
-            || (esEncargado() && request.resource.data.rol == 'empleado'));
+      // Solo el jefe crea usuarios, y solo encargados o empleados.
+      allow create: if esJefe()
+        && request.resource.data.keys().hasOnly(['nombre', 'usuario', 'rol', 'sede', 'activo'])
+        && request.resource.data.rol in ['encargado', 'empleado']
+        && request.resource.data.activo == true;
 
-      // Jefe edita a otros (no a sí mismo). Encargado edita solo empleados y no puede cambiarles el rol.
-      allow update: if request.resource.data.keys().hasOnly(['nombre', 'usuario', 'rol', 'activo'])
-        && ((esJefe() && uid != request.auth.uid)
-            || (esEncargado()
-                && resource.data.rol == 'empleado'
-                && request.resource.data.rol == 'empleado'));
+      // Solo el jefe, y solo puede cambiar "activo" (no a sí mismo).
+      allow update: if esJefe()
+        && uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activo']);
 
-      allow delete: if false;   // Los usuarios se desactivan, no se borran
+      allow delete: if false;
     }
 
-    // ---------- Productos ----------
-    match /productos/{id} {
-      allow read: if activo();
-      allow create, update: if esGestion();
-      allow delete: if false;   // Se desactivan, no se borran
+    // Las sedes las puede leer cualquier usuario logueado; no se editan desde la app.
+    match /sedes/{sedeId} {
+      allow read: if request.auth != null;
+      allow write: if false;
     }
 
-    // ---------- Clientes ----------
-    match /clientes/{id} {
-      allow read: if activo();
-      allow create, update: if esGestion();
-      allow delete: if false;   // Se desactivan, no se borran
-    }
-
-    // ---------- Sedes (contador de numeración) ----------
-    match /sedes/{id} {
-      allow read: if activo();
-      // Solo se permite sumar exactamente 1 al contador, sin tocar nada más
-      allow update: if activo()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimoNumero'])
-        && request.resource.data.ultimoNumero == resource.data.ultimoNumero + 1;
-      allow create, delete: if false;
-    }
-
-    // ---------- Remitos ----------
-    match /remitos/{id} {
-      allow read: if activo();
-
-      // Crear: el número debe coincidir con el contador de la sede, que se
-      // incrementa en la misma operación (así no se repiten números).
-      allow create: if activo()
-        && id == request.resource.data.numero
-        && request.resource.data.estado == 'emitido'
-        && request.resource.data.emitidoPor.uid == request.auth.uid
-        && request.resource.data.tipo in ['entrega_cliente', 'traslado_sedes']
-        && request.resource.data.sede in ['S1', 'S2']
-        && request.resource.data.secuencia ==
-             get(/databases/$(database)/documents/sedes/$(request.resource.data.sede)).data.ultimoNumero + 1
-        && request.resource.data.secuencia ==
-             getAfter(/databases/$(database)/documents/sedes/$(request.resource.data.sede)).data.ultimoNumero;
-
-      // Único cambio permitido: pasar de "emitido" a "anulado" con motivo
-      allow update: if activo()
-        && resource.data.estado == 'emitido'
-        && request.resource.data.estado == 'anulado'
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['estado', 'anulacion', 'reemplazadoPor'])
-        && request.resource.data.anulacion.motivo is string
-        && request.resource.data.anulacion.motivo.size() >= 3
-        && request.resource.data.anulacion.por.uid == request.auth.uid;
-
-      allow delete: if false;   // Los remitos nunca se borran
-    }
-
-    // Todo lo demás está bloqueado
     match /{document=**} {
       allow read, write: if false;
     }
