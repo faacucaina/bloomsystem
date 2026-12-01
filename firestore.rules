@@ -5,21 +5,28 @@ service cloud.firestore {
     function perfil() {
       return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
     }
+    function activo() {
+      return request.auth != null && perfil().activo == true;
+    }
     function esJefe() {
-      return request.auth != null && perfil().rol == 'jefe' && perfil().activo == true;
+      return activo() && perfil().rol == 'jefe';
+    }
+    // El jefe crea en cualquier sede; empleado y encargado solo en la suya.
+    function puedeCrear(sede) {
+      return activo() && (
+        perfil().rol == 'jefe' ||
+        (perfil().rol in ['empleado', 'encargado'] && perfil().sede == sede)
+      );
     }
 
     match /usuarios/{uid} {
-      // Cada uno lee su propio perfil; el jefe lee todos.
       allow read: if request.auth != null && (request.auth.uid == uid || esJefe());
 
-      // Solo el jefe crea usuarios, y solo encargados o empleados.
       allow create: if esJefe()
         && request.resource.data.keys().hasOnly(['nombre', 'usuario', 'rol', 'sede', 'activo'])
         && request.resource.data.rol in ['encargado', 'empleado']
         && request.resource.data.activo == true;
 
-      // Solo el jefe, y solo puede cambiar "activo" (no a sí mismo).
       allow update: if esJefe()
         && uid != request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activo']);
@@ -27,10 +34,41 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Las sedes las puede leer cualquier usuario logueado; no se editan desde la app.
     match /sedes/{sedeId} {
       allow read: if request.auth != null;
-      allow write: if false;
+
+      // Solo se puede subir el contador de a uno (lo hace la app al crear un remito).
+      allow update: if puedeCrear(sedeId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimoNumero'])
+        && request.resource.data.ultimoNumero == resource.data.ultimoNumero + 1;
+
+      allow create, delete: if false;
+    }
+
+    match /remitos/{remitoId} {
+      // Jefe: todos. Encargado: los de su sede. Empleado: los que creó él.
+      allow read: if activo() && (
+        perfil().rol == 'jefe' ||
+        (perfil().rol == 'encargado' && resource.data.sede == perfil().sede) ||
+        (perfil().rol == 'empleado' && resource.data.creadoPor == request.auth.uid)
+      );
+
+      // El remito solo se crea junto con el aumento del contador de la sede,
+      // y su número tiene que ser exactamente el nuevo contador (no se repite).
+      allow create: if puedeCrear(request.resource.data.sede)
+        && request.resource.data.keys().hasOnly(['sede', 'numero', 'cliente', 'fecha', 'items', 'total', 'creadoPor', 'creadoPorNombre', 'creadoEn', 'anulado'])
+        && remitoId == request.resource.data.sede + '-' + string(request.resource.data.numero)
+        && request.resource.data.numero == getAfter(/databases/$(database)/documents/sedes/$(request.resource.data.sede)).data.ultimoNumero
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.anulado == false
+        && request.resource.data.cliente is string
+        && request.resource.data.cliente.size() > 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 40;
+
+      allow update, delete: if false;
     }
 
     match /{document=**} {
