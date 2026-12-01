@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bloom · Remitos</title>
+  <style>
+    :root {
+      --fondo: #e9eef0; --tinta: #14262e; --suave: #51656e;
+      --acento: #0b6e6e; --acento-osc: #07504f; --borde: #b9c7cd;
+      --error: #a4221b; --papel: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #0f1b20; --tinta: #e6eef1; --suave: #9bb0b8;
+        --acento: #3fb3b0; --acento-osc: #66cbc8; --borde: #2c4149;
+        --error: #ff8a80; --papel: #172830;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--fondo); color: var(--tinta);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: grid; place-items: center; padding: 16px;
+    }
+    [hidden] { display: none !important; }
+    .remito {
+      width: 100%; max-width: 380px; background: var(--papel);
+      border: 1px solid var(--borde); border-top: 6px solid var(--acento);
+      border-radius: 4px; padding: 28px 24px 24px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.01em; }
+    .sub { margin: 0 0 24px; color: var(--suave); }
+    label { display: block; font-weight: 600; margin: 16px 0 6px; }
+    input {
+      width: 100%; padding: 12px; font: inherit; color: inherit;
+      background: transparent; border: 1px solid var(--borde); border-radius: 4px;
+    }
+    input:focus-visible, button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+    button {
+      font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px;
+      padding: 12px 16px; border: 0; background: var(--acento); color: #fff;
+    }
+    @media (prefers-color-scheme: dark) { button { color: #0f1b20; } }
+    button:hover { background: var(--acento-osc); }
+    button:disabled { opacity: .6; cursor: wait; }
+    #btn-entrar { width: 100%; margin-top: 24px; }
+    .secundario { background: transparent; color: var(--tinta); border: 1px solid var(--borde); margin-top: 20px; }
+    .secundario:hover { background: transparent; border-color: var(--acento); }
+    .error { margin: 16px 0 0; color: var(--error); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="remito" id="vista-login">
+    <h1>Bloom Remitos</h1>
+    <p class="sub">Ingresá con tu usuario y PIN.</p>
+    <form id="form-login" autocomplete="on">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="pin">PIN</label>
+      <input id="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" minlength="6" required>
+      <p class="error" id="mensaje" role="alert" hidden></p>
+      <button type="submit" id="btn-entrar">Entrar</button>
+    </form>
+  </main>
+
+  <main class="remito" id="vista-app" hidden>
+    <h1 id="titulo-app"></h1>
+    <p class="sub" id="saludo"></p>
+    <p>Sesión iniciada. Acá van a ir los remitos en el próximo paso.</p>
+    <button class="secundario" id="btn-salir" type="button">Cerrar sesión</button>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
