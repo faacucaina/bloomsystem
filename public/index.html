@@ -3,111 +3,195 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
   <title>Bloom · Remitos</title>
   <style>
     :root {
-      --fondo: #e9eef0; --tinta: #14262e; --suave: #51656e;
-      --acento: #0b6e6e; --acento-osc: #07504f; --borde: #b9c7cd;
-      --error: #a4221b; --ok: #1a6b3a; --papel: #ffffff;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --fondo: #0f1b20; --tinta: #e6eef1; --suave: #9bb0b8;
-        --acento: #3fb3b0; --acento-osc: #66cbc8; --borde: #2c4149;
-        --error: #ff8a80; --ok: #7ddc9a; --papel: #172830;
-      }
+      --fondo: #FFCFAB; --marino: #632115; --teal: #F37539; --teal-osc: #DB6128;
+      --borde: #F0C3A5; --suave: #8A5545; --rojo: #B42318; --rojo-bg: #FDE4E0;
+      --verde: #14766B; --verde-bg: #E3F6F3;
     }
     * { box-sizing: border-box; }
     html, body { min-height: 100%; margin: 0; }
-    body {
-      background: var(--fondo); color: var(--tinta);
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-      display: grid; place-items: start center; padding: 16px;
-    }
+    body { background: var(--fondo); color: var(--marino); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px; }
     [hidden] { display: none !important; }
-    .remito {
-      width: 100%; max-width: 380px; background: var(--papel); margin-top: 4vh;
-      border: 1px solid var(--borde); border-top: 6px solid var(--acento);
-      border-radius: 4px; padding: 28px 24px 24px;
-    }
-    #vista-app { max-width: 680px; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.01em; }
-    h2 { font-size: 1.15rem; margin: 32px 0 4px; }
-    .sub { margin: 0 0 8px; color: var(--suave); }
-    .suave { color: var(--suave); }
-    label { display: block; font-weight: 600; margin: 14px 0 6px; }
-    input, select {
-      width: 100%; padding: 10px 12px; font: inherit; color: inherit;
-      background: transparent; border: 1px solid var(--borde); border-radius: 4px;
-    }
-    select option { color: #14262e; }
-    input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
-      outline: 3px solid var(--acento); outline-offset: 2px;
-    }
-    button {
-      font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px;
-      padding: 12px 16px; border: 0; background: var(--acento); color: #fff;
-    }
-    @media (prefers-color-scheme: dark) { button { color: #0f1b20; } }
-    button:hover { background: var(--acento-osc); }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+    h2 { margin: 0 0 2px; font-size: 1.05rem; }
+    .sub, .suave { color: var(--suave); }
+    .sub { margin: 2px 0 0; }
+    .card { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(13,19,51,.04); }
+    #vista-login { max-width: 380px; margin: 8vh auto 0; }
+    #vista-app { max-width: 1080px; margin: 0 auto; }
+    /* Encabezado */
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--marino); color: #fff; border-radius: 14px; padding: 16px 20px; }
+    .top .sub { color: #B9C0DC; }
+    .top .secundario { background: transparent; color: #fff; border-color: #4A5280; }
+    .top .secundario:hover { background: rgba(255,255,255,.08); }
+    .tabs { display: flex; gap: 8px; margin-top: 16px; }
+    .tabs button { background: #fff; color: var(--marino); border: 1px solid var(--borde); }
+    .tabs button[aria-selected="true"] { background: var(--marino); color: #fff; border-color: var(--marino); }
+    .dos { display: grid; gap: 16px; margin-top: 16px; align-items: start; }
+    @media (min-width: 960px) { .dos { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+    /* Formularios */
+    label { display: block; font-weight: 600; font-size: .85rem; margin: 14px 0 6px; }
+    input, select { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #CBD3E3; border-radius: 10px; }
+    input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+    button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; padding: 11px 16px; border: 0; background: var(--marino); color: #fff; }
+    button:hover { opacity: .92; }
     button:disabled { opacity: .6; cursor: wait; }
-    #btn-entrar, #btn-crear, #btn-guardar-remito { width: 100%; margin-top: 22px; }
-    .secundario { background: transparent; color: var(--tinta); border: 1px solid var(--borde); margin-top: 20px; }
-    .secundario:hover { background: transparent; border-color: var(--acento); }
-    .chico { margin: 0; padding: 6px 12px; font-size: .9rem; }
-    .error { margin: 16px 0 0; color: var(--error); font-weight: 600; }
-    .ok { margin: 16px 0 0; color: var(--ok); font-weight: 600; }
+    #btn-entrar { width: 100%; margin-top: 20px; }
+    #btn-guardar-remito, #btn-crear { width: 100%; margin-top: 20px; background: var(--teal); color: var(--marino); }
+    #btn-guardar-remito:hover, #btn-crear:hover { background: var(--teal-osc); opacity: 1; }
+    #btn-imprimir-ultimo { width: 100%; margin-top: 10px; }
+    .secundario { background: #fff; color: var(--marino); border: 1px solid #CBD3E3; }
+    .secundario:hover { background: var(--fondo); opacity: 1; }
+    .chico { margin: 0; padding: 6px 12px; font-size: .88rem; }
+    .error { margin: 14px 0 0; color: var(--rojo); font-weight: 600; }
+    .ok { margin: 14px 0 0; color: var(--verde); font-weight: 600; }
+    .nota { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--verde-bg); color: var(--verde); font-size: .88rem; }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 480px) { .fila { grid-template-columns: 1fr; } }
-    ul { list-style: none; padding: 0; margin: 12px 0 0; }
-    li {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 10px 0; border-top: 1px solid var(--borde);
-    }
     /* Líneas del remito */
-    .encabezado-lineas, .linea {
-      display: grid; grid-template-columns: 70px 1fr 90px 100px 36px; gap: 8px; align-items: center;
-    }
-    .encabezado-lineas { margin-top: 18px; font-weight: 600; font-size: .9rem; color: var(--suave); }
+    .encabezado-lineas, .linea { display: grid; grid-template-columns: 64px 1fr 88px 96px 36px; gap: 8px; align-items: center; }
+    .encabezado-lineas { margin-top: 18px; font-weight: 600; font-size: .8rem; color: var(--suave); }
     .linea { margin-top: 8px; }
-    .importe { text-align: right; font-variant-numeric: tabular-nums; }
+    .importe { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     @media (max-width: 560px) {
       .encabezado-lineas { display: none; }
       .linea { grid-template-columns: 70px 1fr 90px; }
       .linea .importe { grid-column: 1 / 3; text-align: left; }
     }
-    .total { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; font-size: 1.2rem; font-weight: 700; }
     #btn-linea { margin-top: 12px; }
-    /* Hoja de impresión (solo se ve al imprimir o guardar PDF) */
+    .destino-info { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--borde); border-radius: 14px; background: #FFF4EA; display: flex; flex-direction: column; gap: 2px; }
+    .destino-info span { color: var(--suave); }
+    .total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 14px 16px; background: var(--fondo); border-radius: 10px; font-size: 1.15rem; font-weight: 700; }
+    /* Chips de estado */
+    .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; text-transform: capitalize; }
+    .chip.verde { background: var(--verde-bg); color: var(--verde); }
+    .chip.rojo { background: var(--rojo-bg); color: var(--rojo); text-transform: uppercase; }
+    .chip.azul { background: #E6E9F7; color: var(--marino); }
+    .chip.gris { background: #ECEEF3; color: var(--suave); }
+    /* Historial */
+    details { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: #fff; }
+    details.anulado { border-color: #F1B9B9; background: #FFF8F8; }
+    details.anulado .r-cli, details.anulado .r-total { text-decoration: line-through; color: var(--suave); }
+    summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 1.2fr 1.5fr 5.5rem 8rem 7rem; gap: 10px; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    @media (max-width: 560px) { summary { grid-template-columns: 1fr auto; } }
+    .r-num { font-weight: 700; }
+    .r-total { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .detalle { margin-top: 10px; }
+    .detalle div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--borde); }
+    .acciones { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .peligro { color: var(--rojo); border-color: #F1B9B9; }
+    .panel-anular { margin-top: 12px; padding: 4px 12px 12px; border: 1px solid var(--rojo); border-radius: 10px; }
+    .peligro-solido, .peligro-solido:hover { background: var(--rojo); color: #fff; }
+    /* Usuarios */
+    ul { list-style: none; padding: 0; margin: 12px 0 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--borde); }
+    li.inactivo { opacity: .65; }
+    li .suave { display: block; }
+    .chips { display: flex; gap: 6px; margin-top: 6px; }
+    /* Dashboard de anulaciones */
+    #panel-anulaciones { display: grid; gap: 16px; margin-top: 16px; }
+    #panel-anulaciones .dos { margin-top: 0; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+    .kpi { display: flex; flex-direction: column; gap: 4px; }
+    .kpi span { color: var(--suave); font-size: .85rem; }
+    .kpi strong { font-size: 1.6rem; }
+    .kpi:nth-child(2) strong { color: var(--rojo); }
+    .barra { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 10px; font-size: .9rem; }
+    .barra-p { background: var(--fondo); border-radius: 999px; height: 10px; overflow: hidden; }
+    .barra-p i { display: block; height: 100%; background: var(--teal); border-radius: 999px; }
+    .barra-v { font-variant-numeric: tabular-nums; font-weight: 600; }
+    @media (max-width: 560px) { .barra { grid-template-columns: 1fr auto; } .barra-p { grid-column: 1 / -1; order: 3; } }
+    .tabs { flex-wrap: wrap; }
+    .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 10px; }
+    .aviso { width: 100%; margin-top: 12px; background: #F37539; color: #632115; border-radius: 14px; text-align: left; }
+    .chip.ambar { background: #FFD2B8; color: #632115; }
+    .panel-recibir { margin-top: 12px; padding: 4px 12px 12px; border: 1.5px solid #F37539; border-radius: 12px; }
+    .rec-fila { display: grid; grid-template-columns: 1fr 90px; gap: 8px; align-items: center; margin-top: 8px; }
+    /* Identidad de marca Bloom (carta): durazno, naranja, celeste y marrón; Archivo expandida ~ Obviously, Caveat ~ Devina Garden */
+    body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 500; }
+    h1, h2, .kpi strong { font-stretch: 125%; font-weight: 800; }
+    h2 { font-size: 1.1rem; }
+    .script { font-family: "Caveat", "Segoe Script", cursive; font-weight: 700; font-size: 1.35rem; line-height: 1.2; color: var(--teal-osc); }
+    .card { background: #FFF7F0; border-color: var(--borde); border-radius: 24px; box-shadow: none; }
+    .top { border-radius: 28px; color: #FFCFAB; }
+    .top h1 { color: #FFCFAB; }
+    .top .sub { color: #F3B993; }
+    .top-izq { display: flex; align-items: center; gap: 18px; }
+    .marca { height: 46px; width: auto; }
+    .marca-login { height: 64px; width: auto; display: block; margin-bottom: 8px; }
+    input, select { background: #fff; border-color: #E3B392; border-radius: 14px; }
+    button { background: var(--marino); color: #FFCFAB; border-radius: 999px; font-weight: 700; font-stretch: 112%; }
+    #btn-guardar-remito, #btn-crear { background: var(--teal); color: var(--marino); }
+    .secundario { background: transparent; color: var(--marino); border: 1.5px solid #E3B392; }
+    .secundario:hover { background: #FFE7D4; }
+    .top .secundario { color: #FFCFAB; border-color: #A8604A; }
+    .top .secundario:hover { background: rgba(255,207,171,.12); }
+    .tabs button { background: #FFF7F0; color: var(--marino); border: 1.5px solid var(--borde); }
+    .tabs button[aria-selected="true"] { background: var(--marino); color: #FFCFAB; border-color: var(--marino); }
+    .total { background: #FFE7D4; border-radius: 16px; }
+    .nota { background: #C9EDF3; color: var(--marino); border-radius: 14px; }
+    .chip { font-stretch: 112%; }
+    .chip.verde { background: #C9EDF3; color: var(--marino); }
+    .chip.azul { background: #FFE0CB; color: var(--marino); }
+    details { border-radius: 16px; background: #FFFDFB; }
+    details.anulado { background: #FFF1EE; border-color: #F1B9B9; }
+    .r-num { font-weight: 800; }
+    .kpi { border: 0; }
+    .kpi span { color: inherit; opacity: .8; }
+    .kpi:nth-child(1), .kpi:nth-child(3) { background: #C9EDF3; color: var(--marino); }
+    .kpi:nth-child(2) { background: var(--teal); color: var(--marino); }
+    .kpi:nth-child(2) strong { color: var(--marino); }
+    .kpi:nth-child(4) { background: var(--marino); color: #FFCFAB; }
+    .barra-p { background: #C9EDF3; }
+    .barra-p i { background: var(--teal); }
+    /* Hoja de impresión (formato de remito en papel) */
     #hoja-remito { display: none; }
-    @page { size: A4; margin: 14mm; }
+    @page { size: A4; margin: 12mm; }
     @media print {
       body { background: #fff; display: block; padding: 0; }
       #vista-login, #vista-app { display: none !important; }
-      #hoja-remito { display: block; color: #000; background: #fff; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
-      .h-cab { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 10px; }
-      .h-marca { font-size: 28px; font-weight: 700; }
-      .h-num { font-size: 20px; font-weight: 700; }
-      .h-der { text-align: right; }
-      .h-cli { margin: 14px 0; font-size: 16px; }
+      #hoja-remito { display: block; color: #000; background: #fff; font: 13px/1.35 system-ui, "Segoe UI", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .h-cab { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; border: 1.5px solid #000; border-radius: 10px; padding: 10px 14px; }
+      .h-izq { display: flex; align-items: center; gap: 10px; }
+      .h-logo { width: 22mm; height: 22mm; object-fit: contain; }
+      .h-nombre { font-size: 26px; font-weight: 800; line-height: 1; }
+      .h-sede { font-size: 13px; margin-top: 4px; }
+      .h-letra { width: 14mm; height: 14mm; border: 2px solid #000; border-radius: 4px; display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+      .h-num { font-size: 17px; font-weight: 700; }
+      .h-titulo { font-size: 20px; font-weight: 800; letter-spacing: .08em; }
+      .h-cli { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; border: 1.5px solid #000; border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+      .h-campo { border-bottom: 1px dotted #000; min-height: 6mm; }
+      .h-campo.ancho { grid-column: 1 / -1; }
+      .h-rot { font-weight: 600; }
+      .h-caja { border: 1.5px solid #000; border-radius: 10px; overflow: hidden; }
       .h-tabla { width: 100%; border-collapse: collapse; }
-      .h-tabla th, .h-tabla td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; }
-      .h-tabla th { background: #eee; text-align: left; }
-      .h-tabla th.h-der { text-align: right; }
+      .h-tabla th, .h-tabla td { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 0 8px; height: 6.5mm; vertical-align: middle; }
+      .h-tabla th:last-child, .h-tabla td:last-child { border-right: 0; }
+      .h-tabla tbody tr:last-child td { border-bottom: 0; }
+      .h-tabla th { text-align: center; font-size: 12px; letter-spacing: .06em; }
+      .h-tabla .h-c { width: 16mm; text-align: center; }
+      .h-tabla .h-der { width: 28mm; text-align: right; }
       .h-tabla tr { break-inside: avoid; }
-      .h-total { margin-top: 14px; text-align: right; font-size: 20px; font-weight: 700; }
-      .h-pie { margin-top: 24px; font-size: 12px; color: #444; }
+      .h-total { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 18px; font-weight: 800; }
+      .h-total span { border: 1.5px solid #000; border-radius: 8px; padding: 4px 14px; }
+      .h-firmas { display: flex; justify-content: space-around; margin-top: 22px; }
+      .h-firma { width: 38%; border-top: 1px dotted #000; text-align: center; padding-top: 4px; font-size: 12px; font-style: italic; }
+      .h-anulado { border: 3px solid #000; text-align: center; font-size: 22px; font-weight: 700; padding: 6px; margin-bottom: 10px; }
+      .h-pie { margin-top: 12px; font-size: 11px; color: #444; text-align: center; }
     }
-    /* Listado */
-    details { border-top: 1px solid var(--borde); padding: 10px 0; }
-    summary { cursor: pointer; font-weight: 600; }
-    .detalle div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
   </style>
 </head>
 <body>
-  <main class="remito" id="vista-login">
-    <h1>Bloom Remitos</h1>
-    <p class="sub">Ingresá con tu usuario y PIN.</p>
+  <main class="card" id="vista-login">
+    <img class="marca-login" src="bloom-marron.png" alt="Bloom">
+    <h1>Remitos</h1>
+    <p class="sub script">Ingresá con tu usuario y PIN.</p>
     <form id="form-login" autocomplete="on">
       <label for="usuario">Usuario</label>
       <input id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -118,85 +202,130 @@
     </form>
   </main>
 
-  <main class="remito" id="vista-app" hidden>
-    <h1 id="titulo-app"></h1>
-    <p class="sub" id="saludo"></p>
-    <p class="suave" id="sede-fija"></p>
-
-    <section id="panel-remitos">
-      <h2>Nuevo remito</h2>
-      <form id="form-remito" autocomplete="off">
-        <div id="campo-sede-remito" hidden>
-          <label for="remito-sede">Sede</label>
-          <select id="remito-sede"></select>
+  <div id="vista-app" hidden>
+    <header class="top">
+      <div class="top-izq">
+        <img class="marca" src="bloom-durazno.png" alt="Bloom">
+        <div>
+          <h1 id="titulo-app"></h1>
+          <p class="sub"><span id="saludo"></span> <span id="sede-fija"></span></p>
         </div>
-        <div class="fila">
-          <div>
-            <label for="remito-cliente">Señor/es</label>
-            <input id="remito-cliente" required>
+      </div>
+      <button class="secundario chico" id="btn-salir" type="button">Cerrar sesión</button>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Secciones" hidden>
+      <button type="button" data-tab="remitos" aria-selected="true">Remitos</button>
+      <button type="button" data-tab="anulaciones" aria-selected="false">Anulaciones</button>
+      <button type="button" id="tab-usuarios" data-tab="usuarios" aria-selected="false">Usuarios</button>
+    </nav>
+
+    <section id="panel-remitos" class="dos">
+      <div class="card">
+        <h2>Nuevo remito</h2>
+        <form id="form-remito" autocomplete="off">
+          <div id="campo-sede-remito" hidden>
+            <label for="remito-sede">Sede</label>
+            <select id="remito-sede"></select>
           </div>
-          <div>
-            <label for="remito-fecha">Fecha</label>
-            <input id="remito-fecha" type="date" required>
+          <div class="fila">
+            <div><label for="remito-tipo">Tipo</label>
+              <select id="remito-tipo"><option value="cliente">Venta a cliente</option><option value="traslado">Traslado a otra sede</option></select></div>
+            <div id="campo-destino" hidden><label for="remito-destino">Sede de destino</label><select id="remito-destino"></select></div>
           </div>
+          <div id="info-destino" class="destino-info" hidden>
+            <strong id="destino-nombre"></strong>
+            <span id="destino-dir"></span>
+          </div>
+          <div class="fila">
+            <div id="campo-cliente"><label for="remito-cliente">Señor/es</label><input id="remito-cliente" required></div>
+            <div><label for="remito-fecha">Fecha</label><input id="remito-fecha" type="date" required></div>
+          </div>
+          <div class="encabezado-lineas" aria-hidden="true">
+            <span>Cant.</span><span>Detalle</span><span>Precio</span><span class="importe">Importe</span><span></span>
+          </div>
+          <div id="lineas"></div>
+          <button type="button" id="btn-linea" class="secundario chico">+ Agregar línea</button>
+          <div class="total"><span>Total</span><span id="total-remito">$ 0</span></div>
+          <p id="estado-remito" role="status" hidden></p>
+          <button type="submit" id="btn-guardar-remito">Guardar remito</button>
+          <button type="button" id="btn-imprimir-ultimo" class="secundario" hidden></button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Historial de remitos</h2>
+        <button type="button" id="aviso-recepcion" class="aviso" hidden></button>
+        <div class="filtros">
+          <div id="f-sede-campo"><label for="f-sede">Sede</label><select id="f-sede"></select></div>
+          <div><label for="f-estado">Estado</label>
+            <select id="f-estado"><option value="">Todos</option><option value="emitido">Emitidos</option><option value="pendiente">Pendientes de recibir</option><option value="diferencias">Recibidos con diferencias</option><option value="anulado">Anulados</option></select></div>
+          <div><label for="f-desde">Desde</label><input id="f-desde" type="date"></div>
+          <div><label for="f-hasta">Hasta</label><input id="f-hasta" type="date"></div>
         </div>
-
-        <div class="encabezado-lineas" aria-hidden="true">
-          <span>Cant.</span><span>Detalle</span><span>Precio</span><span class="importe">Importe</span><span></span>
+        <div class="acciones" style="align-items:center;justify-content:space-between">
+          <span class="suave" id="contador-remitos"></span>
+          <button type="button" id="btn-limpiar-filtros" class="secundario chico">Limpiar filtros</button>
         </div>
-        <div id="lineas"></div>
-        <button type="button" id="btn-linea" class="secundario chico">+ Agregar línea</button>
-
-        <div class="total"><span>Total</span><span id="total-remito">$ 0</span></div>
-        <p id="estado-remito" role="status" hidden></p>
-        <button type="submit" id="btn-guardar-remito">Guardar remito</button>
-        <button type="button" id="btn-imprimir-ultimo" class="secundario" hidden></button>
-      </form>
-
-      <h2>Remitos</h2>
-      <p class="suave" id="vacio-remitos" hidden>Todavía no hay remitos.</p>
-      <div id="lista-remitos"></div>
+        <p class="suave" id="vacio-remitos" hidden>Todavía no hay remitos.</p>
+        <div id="lista-remitos"></div>
+      </div>
     </section>
 
-    <section id="panel-jefe" hidden>
-      <h2>Crear usuario</h2>
-      <p class="suave" style="margin:0">El empleado entra con el usuario y un PIN de 6 números o más.</p>
-      <form id="form-crear" autocomplete="off">
-        <label for="nuevo-nombre">Nombre</label>
-        <input id="nuevo-nombre" required>
+    <section id="panel-anulaciones" hidden>
+      <div class="card">
+        <h2>Anulaciones por motivo</h2>
+        <p class="suave script" style="margin:2px 0 0">Para ver en qué parte del proceso de envío se producen los errores.</p>
         <div class="fila">
           <div>
-            <label for="nuevo-usuario">Usuario</label>
-            <input id="nuevo-usuario" autocapitalize="none" spellcheck="false" required>
+            <label for="dash-periodo">Período (fecha del remito)</label>
+            <select id="dash-periodo"><option value="30">Últimos 30 días</option><option value="7">Últimos 7 días</option><option value="90">Últimos 90 días</option><option value="0">Todo el historial</option></select>
           </div>
-          <div>
-            <label for="nuevo-pin">PIN</label>
-            <input id="nuevo-pin" inputmode="numeric" minlength="6" required>
-          </div>
+          <div id="dash-sede-campo"><label for="dash-sede">Sede</label><select id="dash-sede"></select></div>
         </div>
-        <div class="fila">
-          <div>
-            <label for="nuevo-rol">Rol</label>
-            <select id="nuevo-rol">
-              <option value="empleado">Empleado</option>
-              <option value="encargado">Encargado</option>
-            </select>
-          </div>
-          <div>
-            <label for="nuevo-sede">Sede</label>
-            <select id="nuevo-sede"></select>
-          </div>
-        </div>
-        <p id="estado-crear" role="status" hidden></p>
-        <button type="submit" id="btn-crear">Crear usuario</button>
-      </form>
-
-      <h2>Usuarios</h2>
-      <ul id="lista-usuarios"></ul>
+        <p class="suave" id="dash-estado" role="status"></p>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><span>Remitos emitidos</span><strong id="kpi-emitidos">0</strong></div>
+        <div class="card kpi"><span>Anulados</span><strong id="kpi-anulados">0</strong></div>
+        <div class="card kpi"><span>% de anulación</span><strong id="kpi-pct">0%</strong></div>
+        <div class="card kpi"><span>Monto anulado</span><strong id="kpi-monto">$ 0</strong></div>
+      </div>
+      <div class="dos">
+        <div class="card"><h2>Por motivo</h2><p class="suave" style="margin:2px 0 0;font-size:.82rem">Los motivos escritos a mano antes de las categorías se agrupan por palabras clave.</p><div id="dash-motivos"></div></div>
+        <div class="card"><h2>Quién cargó el remito</h2><div id="dash-cargo"></div></div>
+        <div class="card" id="dash-sede-card"><h2>Por sede</h2><div id="dash-sedes"></div></div>
+        <div class="card"><h2>Últimas anulaciones</h2><ul id="dash-lista"></ul></div>
+      </div>
     </section>
 
-    <button class="secundario" id="btn-salir" type="button">Cerrar sesión</button>
-  </main>
+    <section id="panel-jefe" class="dos" hidden>
+      <div class="card">
+        <h2>Crear usuario</h2>
+        <p class="nota">El empleado entra con el usuario y un PIN de 6 números o más.</p>
+        <form id="form-crear" autocomplete="off">
+          <label for="nuevo-nombre">Nombre</label>
+          <input id="nuevo-nombre" required>
+          <div class="fila">
+            <div><label for="nuevo-usuario">Usuario</label><input id="nuevo-usuario" autocapitalize="none" spellcheck="false" required></div>
+            <div><label for="nuevo-pin">PIN</label><input id="nuevo-pin" inputmode="numeric" minlength="6" required></div>
+          </div>
+          <div class="fila">
+            <div>
+              <label for="nuevo-rol">Rol</label>
+              <select id="nuevo-rol"><option value="empleado">Empleado</option><option value="encargado">Encargado</option></select>
+            </div>
+            <div><label for="nuevo-sede">Sede</label><select id="nuevo-sede"></select></div>
+          </div>
+          <p id="estado-crear" role="status" hidden></p>
+          <button type="submit" id="btn-crear">Crear usuario</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Usuarios</h2>
+        <ul id="lista-usuarios"></ul>
+      </div>
+    </section>
+  </div>
 
   <div id="hoja-remito" aria-hidden="true"></div>
 

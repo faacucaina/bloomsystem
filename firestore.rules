@@ -50,13 +50,15 @@ service cloud.firestore {
       allow read: if activo() && (
         perfil().rol == 'jefe' ||
         (perfil().rol == 'encargado' && resource.data.sede == perfil().sede) ||
-        (perfil().rol == 'empleado' && resource.data.creadoPor == request.auth.uid)
+        (perfil().rol == 'empleado' && resource.data.creadoPor == request.auth.uid) ||
+        // La sede de destino de un traslado también lo puede leer.
+        (perfil().rol in ['encargado', 'empleado'] && 'destino' in resource.data && resource.data.destino == perfil().sede)
       );
 
       // El remito solo se crea junto con el aumento del contador de la sede,
       // y su número tiene que ser exactamente el nuevo contador (no se repite).
       allow create: if puedeCrear(request.resource.data.sede)
-        && request.resource.data.keys().hasOnly(['sede', 'numero', 'cliente', 'fecha', 'items', 'total', 'creadoPor', 'creadoPorNombre', 'creadoEn', 'anulado'])
+        && request.resource.data.keys().hasOnly(['sede', 'numero', 'cliente', 'fecha', 'items', 'total', 'creadoPor', 'creadoPorNombre', 'creadoEn', 'anulado', 'destino'])
         && remitoId == request.resource.data.sede + '-' + string(request.resource.data.numero)
         && request.resource.data.numero == getAfter(/databases/$(database)/documents/sedes/$(request.resource.data.sede)).data.ultimoNumero
         && request.resource.data.creadoPor == request.auth.uid
@@ -66,9 +68,50 @@ service cloud.firestore {
         && request.resource.data.cliente.size() > 0
         && request.resource.data.items is list
         && request.resource.data.items.size() >= 1
-        && request.resource.data.items.size() <= 40;
+        && request.resource.data.items.size() <= 40
+        // Traslado entre sedes: el destino es opcional, tiene que existir y ser otra sede.
+        && (!('destino' in request.resource.data) || (
+          request.resource.data.destino is string
+          && request.resource.data.destino != request.resource.data.sede
+          && exists(/databases/$(database)/documents/sedes/$(request.resource.data.destino))
+        ));
 
-      allow update, delete: if false;
+      // Anular: solo jefe, o encargado de la misma sede. Una sola vez, sin tocar
+      // número, cliente, ítems ni total. El remito nunca se borra.
+      allow update: if activo()
+        && (perfil().rol == 'jefe' || (perfil().rol == 'encargado' && perfil().sede == resource.data.sede))
+        && resource.data.anulado == false
+        && !('estadoRecepcion' in resource.data)
+        && request.resource.data.anulado == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulado', 'anuladoPor', 'anuladoPorNombre', 'anuladoEn', 'motivo'])
+        && request.resource.data.anuladoPor == request.auth.uid
+        && request.resource.data.anuladoPorNombre is string
+        && request.resource.data.anuladoEn == request.time
+        && request.resource.data.motivo is string
+        && request.resource.data.motivo.size() >= 3
+        && request.resource.data.motivo.size() <= 200;
+
+      // Confirmar la recepción de un traslado: encargado o empleado de la sede de destino,
+      // una sola vez, sobre un remito no anulado, y tocando solo los campos de recepción.
+      allow update: if activo()
+        && perfil().rol in ['encargado', 'empleado']
+        && 'destino' in resource.data
+        && resource.data.destino == perfil().sede
+        && resource.data.anulado == false
+        && !('estadoRecepcion' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estadoRecepcion', 'recibidoPor', 'recibidoPorNombre', 'recibidoEn', 'diferencias', 'observacionRecepcion'])
+        && request.resource.data.estadoRecepcion in ['recibido', 'con_diferencias']
+        && request.resource.data.recibidoPor == request.auth.uid
+        && request.resource.data.recibidoPorNombre is string
+        && request.resource.data.recibidoEn == request.time
+        && request.resource.data.diferencias is list
+        && request.resource.data.diferencias.size() <= 40
+        && request.resource.data.observacionRecepcion is string
+        && request.resource.data.observacionRecepcion.size() <= 200
+        && ((request.resource.data.estadoRecepcion == 'recibido' && request.resource.data.diferencias.size() == 0)
+          || (request.resource.data.estadoRecepcion == 'con_diferencias' && request.resource.data.diferencias.size() >= 1));
+
+      allow delete: if false;
     }
 
     match /{document=**} {
